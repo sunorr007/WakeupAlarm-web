@@ -6,7 +6,7 @@ name: deploy-pages
 #
 # 必需 secret：SOURCE_SSH_KEY（对私有源码仓库只读的 Deploy Key 私钥）
 # 可选 variable：PUBLIC_CF_ANALYTICS_TOKEN
-# Pages 设置：Source = GitHub Actions；自定义域名 wakeuploop.fenghongtech.cn。
+# Pages 设置：Source = GitHub Actions；自定义域名 wakeloop.fenghongtech.cn。
 
 on:
   repository_dispatch:

@@ -4,7 +4,7 @@
 `sunorr007/WakeupAlarm-Pages`，构建后用 `actions/deploy-pages` 发布到 GitHub Pages。
 
 - 源码：`sunorr007/WakeupAlarm-Pages`（私有）
-- 线上：https://wakeuploop.fenghongtech.cn/
+- 线上：https://wakeloop.fenghongtech.cn/
 - Pages：Source = **GitHub Actions**
 - 必需 secret：`SOURCE_SSH_KEY`（对私有源码仓库只读的 Deploy Key 私钥）
 - 可选 variable：`PUBLIC_CF_ANALYTICS_TOKEN`
