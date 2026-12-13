@@ -1,0 +1,71 @@
+name: deploy-pages
+
+# 这个仓库是公开的部署壳；源码在私有仓库 WakeupAlarm-Pages。
+# 由私有仓库本地 npm run deploy 通过 repository_dispatch 触发；
+# 也可以在 Actions 页面手动 workflow_dispatch。
+#
+# 必需 secret：SOURCE_SSH_KEY（对私有源码仓库只读的 Deploy Key 私钥）
+# 可选 variable：PUBLIC_CF_ANALYTICS_TOKEN
+# Pages 设置：Source = GitHub Actions；自定义域名 wakeuploop.fenghongtech.cn。
+
+on:
+  repository_dispatch:
+    types: [site-deploy]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout private source
+        uses: actions/checkout@v4
+        with:
+          repository: sunorr007/WakeupAlarm-Pages
+          ref: ${{ github.event.client_payload.sha || 'main' }}
+          ssh-key: ${{ secrets.SOURCE_SSH_KEY }}
+          fetch-depth: 0
+
+      - name: Source revision
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          PUBLIC_BUILD_SHA: ${{ github.event.client_payload.sha || steps.source.outputs.sha }}
+          PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_ANALYTICS_TOKEN }}
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
